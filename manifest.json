@@ -1,0 +1,16 @@
+{
+  "name": "Anı Köşemiz 📸",
+  "short_name": "Anı Köşemiz",
+  "description": "Birlikte anılarımızı biriktirdiğimiz online fotoğraf kabini.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#fff0f5",
+  "theme_color": "#f43f5e",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

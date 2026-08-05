@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anı Köşemiz 📸 (Online)</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="header">
+        <h1>Anı Köşemiz 📸</h1>
+        <p>Aynı odaya bağlanın, fotoğrafları sırayla yükleyip şeridi birlikte doldurun!</p>
+    </div>
+
+    <div class="app-container">
+        
+        <!-- SOL PANEL -->
+        <div class="panel left-panel">
+            
+            <!-- YENİ: Adım 0 - Bağlantı Paneli -->
+            <div class="section connection-panel">
+                <h2>🌐 0. Online Kabin Bağlantısı</h2>
+                
+                <div class="connection-buttons" id="connButtons">
+                    <button id="hostBtn" class="peer-btn">🏠 Oda Kur</button>
+                    <button id="joinBtn" class="peer-btn">🤝 Odaya Katıl</button>
+                </div>
+                
+                <!-- Oda Kuran İçin Bekleme Ekranı -->
+                <div id="hostPanel" class="peer-box" style="display:none;">
+                    <p>Oda Kodun: <br><strong id="roomCodeDisplay" style="font-size: 28px; color: #f43f5e; letter-spacing: 2px;">...</strong></p>
+                    <p style="font-size: 12px; color: #71717a;">Arkadaşına bu kodu gönder ve bağlanmasını bekle...</p>
+                </div>
+
+                <!-- Odaya Katılan İçin Giriş Ekranı -->
+                <div id="joinPanel" class="peer-box" style="display:none;">
+                    <label>Arkadaşının Gönderdiği Kodu Gir:</label>
+                    <input type="text" id="joinCodeInput" placeholder="Örn: 1a2b3c" style="width: 100%; padding: 10px; margin-bottom: 10px; box-sizing: border-box; text-align: center; font-weight: bold; font-size: 16px;">
+                    <button id="connectBtn" class="peer-btn small-btn" style="width: 100%;">Bağlan</button>
+                </div>
+
+                <!-- Başarılı Bağlantı ve Sıra Göstergesi -->
+                <div id="connectionStatus" class="status-success" style="display:none;">
+                    🟢 Kabine Birlikte Girdiniz!
+                </div>
+                
+                <div id="turnIndicator" class="turn-indicator" style="display:none;">
+                    ⏳ Bekleniyor...
+                </div>
+            </div>
+
+            <div class="section" id="frameSection">
+                <h2>🖼️ 1. Çerçeve Seçin (Sadece Oda Sahibi)</h2>
+                
+                <div class="template-options">
+                    <button class="template-btn" data-template="template-pembe.png">
+                        <span class="icon">💖</span><br>Pembe Şerit
+                    </button>
+                    <button class="template-btn" data-template="template-film.png">
+                        <span class="icon">🎞️</span><br>Film Şeridi
+                    </button>
+                    <button class="template-btn active" id="customUploadBtn">
+                        <span class="icon">📁</span><br>Özel PNG Yükle
+                    </button>
+                </div>
+                
+                <div class="upload-box" id="customUploadBox">
+                    <label>İndirdiğiniz Tasarımı Seçin:</label>
+                    <input type="file" id="frameUpload" accept="image/png, image/jpeg, image/jpg">
+                    
+                    <div id="stripSelectorBox" style="display: none; margin-top: 15px;">
+                        <label style="color:#f43f5e; margin-bottom:10px;">✂️ Çoklu şablon algılandı! Birini seçin:</label>
+                        <div id="stripThumbnails" class="strip-thumbnails-container"></div>
+                    </div>
+
+                    <div id="statusMsg" class="status-success" style="display: none;">
+                        ✨ <span id="slotCount">0</span> Adet Şeffaf Poz Penceresi Otomatik Bulundu!
+                    </div>
+                </div>
+            </div>
+
+            <!-- YENİ: Çoklu yükleme iptal edildi, sıra tabanlı için tekli yükleme yapıldı -->
+            <div class="section" id="photoSection">
+                <h2>📷 2. Sıradaki Pozu Yükle</h2>
+                <div class="upload-box border-dashed-red">
+                    <label>Sıra sendeyse fotoğrafını seç:</label>
+                    <!-- "multiple" özelliği kaldırıldı -->
+                    <input type="file" id="photoUpload" accept="image/jpeg, image/png">
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🎨 3. Filtre & Metin</h2>
+                <div class="filter-text-row">
+                    <select id="filterSelect">
+                        <option value="none">Orijinal Renk</option>
+                        <option value="bw">Siyah Beyaz</option>
+                        <option value="sepia">Nostaljik Sepya</option>
+                    </select>
+                    <input type="text" id="bottomText" placeholder="Örn: Biz ♥ 2026" value="Biz ♥ 2026">
+                </div>
+            </div>
+
+            <button id="downloadBtn" style="display:none;">💾 Ortak Çıktıyı İndir</button>
+        </div>
+
+        <!-- SAĞ PANEL -->
+        <div class="panel right-panel">
+            <h2>👀 Canlı Önizleme</h2>
+            <div class="canvas-container">
+                <canvas id="photoCanvas"></canvas>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- PeerJS WebRTC Kütüphanesi -->
+    <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
