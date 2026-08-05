@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Anı Köşemiz 📸 (Online)</title>
+    <title>Anı Köşemiz 📸 (Online Booth)</title>
     
     <link rel="manifest" href="manifest.json">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15,9 +15,13 @@
 </head>
 <body>
 
+    <!-- ÜST KISIM: BAŞLIK VE DİL DEĞİŞTİRME -->
     <div class="header">
-        <h1>Anı Köşemiz 📸</h1>
-        <p>Aynı odaya bağlanın, fotoğrafları sırayla yükleyip şeridi birlikte doldurun!</p>
+        <div class="top-bar">
+            <h1 data-i18n="mainTitle">Anı Köşemiz 📸</h1>
+            <button id="langToggleBtn" class="lang-btn">🇬🇧 English</button>
+        </div>
+        <p data-i18n="mainSubtitle">Aynı odaya bağlanın, fotoğrafları sırayla yükleyip şeridi birlikte doldurun!</p>
     </div>
 
     <div class="app-container">
@@ -26,73 +30,71 @@
         <div class="panel left-panel">
             
             <div class="section connection-panel">
-                <h2>🌐 0. Online Kabin Bağlantısı</h2>
+                <h2 data-i18n="sec0Title">🌐 0. Online Kabin Bağlantısı</h2>
                 
                 <div class="connection-buttons" id="connButtons">
-                    <button id="hostBtn" class="peer-btn">🏠 Oda Kur</button>
-                    <button id="joinBtn" class="peer-btn">🤝 Odaya Katıl</button>
+                    <button id="hostBtn" class="peer-btn" data-i18n="hostBtn">🏠 Oda Kur</button>
+                    <button id="joinBtn" class="peer-btn" data-i18n="joinBtn">🤝 Odaya Katıl</button>
                 </div>
                 
                 <div id="hostPanel" class="peer-box" style="display:none;">
-                    <p>Oda Kodun: <br><strong id="roomCodeDisplay" style="font-size: 28px; color: #f43f5e; letter-spacing: 2px;">...</strong></p>
-                    <p style="font-size: 12px; color: #71717a;">Arkadaşına bu kodu gönder ve bağlanmasını bekle...</p>
+                    <p><span data-i18n="roomCodeLabel">Oda Kodun:</span> <br><strong id="roomCodeDisplay" style="font-size: 28px; color: #f43f5e; letter-spacing: 2px;">...</strong></p>
+                    <p style="font-size: 12px; color: #71717a;" data-i18n="hostWaitDesc">Arkadaşına bu kodu gönder ve bağlanmasını bekle...</p>
                 </div>
 
                 <div id="joinPanel" class="peer-box" style="display:none;">
-                    <label>Arkadaşının Gönderdiği Kodu Gir:</label>
+                    <label data-i18n="joinCodeLabel">Arkadaşının Gönderdiği Kodu Gir:</label>
                     <input type="text" id="joinCodeInput" placeholder="Örn: 1a2b3c" style="width: 100%; padding: 10px; margin-bottom: 10px; box-sizing: border-box; text-align: center; font-weight: bold; font-size: 16px;">
-                    <button id="connectBtn" class="peer-btn small-btn" style="width: 100%;">Bağlan</button>
+                    <button id="connectBtn" class="peer-btn small-btn" style="width: 100%;" data-i18n="connectBtn">Bağlan</button>
                 </div>
 
-                <div id="connectionStatus" class="status-success" style="display:none;">
+                <div id="connectionStatus" class="status-success" style="display:none;" data-i18n="connectedMsg">
                     🟢 Kabine Birlikte Girdiniz!
                 </div>
                 
-                <div id="turnIndicator" class="turn-indicator" style="display:none;">
+                <div id="turnIndicator" class="turn-indicator" style="display:none;" data-i18n="waitingMsg">
                     ⏳ Bekleniyor...
                 </div>
             </div>
 
             <div class="section" id="frameSection">
-                <h2>🖼️ 1. Çerçeve Seçin (Sadece Oda Sahibi)</h2>
+                <h2 data-i18n="sec1Title">🖼️ 1. Çerçeve Seçin</h2>
                 
                 <div class="template-options">
                     <button class="template-btn" data-template="template-pembe.png">
-                        <span class="icon">💖</span><br>Pembe Şerit
+                        <span class="icon">💖</span><br><span data-i18n="tplPink">Pembe Şerit</span>
                     </button>
                     <button class="template-btn" data-template="template-film.png">
-                        <span class="icon">🎞️</span><br>Film Şeridi
+                        <span class="icon">🎞️</span><br><span data-i18n="tplFilm">Film Şeridi</span>
                     </button>
                     <button class="template-btn active" id="customUploadBtn">
-                        <span class="icon">📁</span><br>Özel PNG Yükle
+                        <span class="icon">📁</span><br><span data-i18n="tplCustom">Özel PNG Yükle</span>
                     </button>
                 </div>
                 
                 <div class="upload-box" id="customUploadBox">
-                    <label>İndirdiğiniz Tasarımı Seçin:</label>
+                    <label data-i18n="uploadLabel">İndirdiğiniz Tasarımı Seçin:</label>
                     <input type="file" id="frameUpload" accept="image/png, image/jpeg, image/jpg">
                     
                     <div id="stripSelectorBox" style="display: none; margin-top: 15px;">
-                        <label style="color:#f43f5e; margin-bottom:10px;">✂️ Çoklu şablon algılandı! Birini seçin:</label>
+                        <label style="color:#f43f5e; margin-bottom:10px;" data-i18n="multiStripLabel">✂️ Çoklu şablon algılandı! Birini seçin:</label>
                         <div id="stripThumbnails" class="strip-thumbnails-container"></div>
                     </div>
 
                     <div id="statusMsg" class="status-success" style="display: none;">
-                        ✨ <span id="slotCount">0</span> Adet Şeffaf Poz Penceresi Otomatik Bulundu!
+                        ✨ <span id="slotCount">0</span> <span data-i18n="slotsFoundText">Adet Şeffaf Poz Penceresi Otomatik Bulundu!</span>
                     </div>
                 </div>
             </div>
 
-            <!-- FOTOĞRAF YÜKLEME VE KAMERA SEÇENEĞİ -->
             <div class="section" id="photoSection">
-                <h2>📷 2. Sıradaki Pozu Ekle</h2>
+                <h2 data-i18n="sec2Title">📷 2. Sıradaki Pozu Ekle</h2>
                 <div class="upload-box border-dashed-red">
-                    <label>Seçimini Yap:</label>
+                    <label data-i18n="photoChoiceLabel">Seçimini Yap:</label>
                     
-                    <!-- İki seçenekli buton grubu -->
                     <div class="photo-input-options" style="display: flex; gap: 10px; margin-bottom: 10px;">
-                        <button id="openCameraBtn" class="peer-btn" style="background-color: #ec4899; font-size: 13px; padding: 10px;">📸 Kamera ile Çek</button>
-                        <label for="photoUpload" class="peer-btn" style="background-color: #64748b; text-align: center; margin: 0; font-size: 13px; padding: 10px; line-height: normal; display: flex; align-items: center; justify-content: center; cursor: pointer;">📁 Galeriden Seç</label>
+                        <button id="openCameraBtn" class="peer-btn" style="background-color: #ec4899; font-size: 13px; padding: 10px;" data-i18n="camBtn">📸 Kamera ile Çek</button>
+                        <label for="photoUpload" class="peer-btn" style="background-color: #64748b; text-align: center; margin: 0; font-size: 13px; padding: 10px; line-height: normal; display: flex; align-items: center; justify-content: center; cursor: pointer;" data-i18n="galleryBtn">📁 Galeriden Seç</label>
                     </div>
                     
                     <input type="file" id="photoUpload" accept="image/jpeg, image/png" style="display: none;">
@@ -100,23 +102,23 @@
             </div>
 
             <div class="section">
-                <h2>🎨 3. Filtre & Metin</h2>
+                <h2 data-i18n="sec3Title">🎨 3. Filtre & Metin</h2>
                 <div class="filter-text-row">
                     <select id="filterSelect">
-                        <option value="none">Orijinal Renk</option>
-                        <option value="bw">Siyah Beyaz</option>
-                        <option value="sepia">Nostaljik Sepya</option>
+                        <option value="none" data-i18n="optOriginal">Orijinal Renk</option>
+                        <option value="bw" data-i18n="optBw">Siyah Beyaz</option>
+                        <option value="sepia" data-i18n="optSepia">Nostaljik Sepya</option>
                     </select>
                     <input type="text" id="bottomText" placeholder="Örn: Biz ♥ 2026" value="Biz ♥ 2026">
                 </div>
             </div>
 
-            <button id="downloadBtn" style="display:none;">💾 Ortak Çıktıyı İndir</button>
+            <button id="downloadBtn" style="display:none;" data-i18n="downloadBtn">💾 Ortak Çıktıyı İndir</button>
         </div>
 
         <!-- SAĞ PANEL -->
         <div class="panel right-panel">
-            <h2>👀 Canlı Önizleme</h2>
+            <h2 data-i18n="previewTitle">👀 Canlı Önizleme</h2>
             <div class="canvas-container">
                 <canvas id="photoCanvas"></canvas>
             </div>
@@ -127,13 +129,13 @@
     <!-- KAMERA MODAL PENCERESİ -->
     <div id="cameraModal" class="camera-modal" style="display: none;">
         <div class="camera-modal-content">
-            <h3>📸 Canlı Kamera</h3>
+            <h3 data-i18n="camModalTitle">📸 Canlı Kamera</h3>
             <div class="video-container">
                 <video id="cameraPreview" autoplay playsinline></video>
             </div>
             <div class="camera-buttons">
-                <button id="takeSnapBtn" class="peer-btn" style="background-color: #10b981;">Kayıt / Çek 📸</button>
-                <button id="closeCameraBtn" class="peer-btn" style="background-color: #ef4444;">İptal</button>
+                <button id="takeSnapBtn" class="peer-btn" style="background-color: #10b981;" data-i18n="camSnapBtn">Kayıt / Çek 📸</button>
+                <button id="closeCameraBtn" class="peer-btn" style="background-color: #ef4444;" data-i18n="camCancelBtn">İptal</button>
             </div>
         </div>
     </div>

@@ -1,5 +1,118 @@
 // ==========================================
-// 1. ARAYÜZ ELEMENTLERİ
+// 1. ÇOKLU DİL SÖZLÜĞÜ (TR / EN)
+// ==========================================
+let currentLang = 'tr';
+
+const dict = {
+    tr: {
+        mainTitle: "Anı Köşemiz 📸",
+        mainSubtitle: "Aynı odaya bağlanın, fotoğrafları sırayla yükleyip şeridi birlikte doldurun!",
+        sec0Title: "🌐 0. Online Kabin Bağlantısı",
+        hostBtn: "🏠 Oda Kur",
+        joinBtn: "🤝 Odaya Katıl",
+        roomCodeLabel: "Oda Kodun:",
+        hostWaitDesc: "Arkadaşına bu kodu gönder ve bağlanmasını bekle...",
+        joinCodeLabel: "Arkadaşının Gönderdiği Kodu Gir:",
+        connectBtn: "Bağlan",
+        connectedMsg: "🟢 Kabine Birlikte Girdiniz!",
+        waitingMsg: "⏳ Bekleniyor...",
+        sec1Title: "🖼️ 1. Çerçeve Seçin",
+        tplPink: "Pembe Şerit",
+        tplFilm: "Film Şeridi",
+        tplCustom: "Özel PNG Yükle",
+        uploadLabel: "İndirdiğiniz Tasarımı Seçin:",
+        multiStripLabel: "✂️ Çoklu şablon algılandı! Birini seçin:",
+        slotsFoundText: "Adet Şeffaf Poz Penceresi Otomatik Bulundu!",
+        sec2Title: "📷 2. Sıradaki Pozu Ekle",
+        photoChoiceLabel: "Seçimini Yap:",
+        camBtn: "📸 Kamera ile Çek",
+        galleryBtn: "📁 Galeriden Seç",
+        sec3Title: "🎨 3. Filtre & Metin",
+        optOriginal: "Orijinal Renk",
+        optBw: "Siyah Beyaz",
+        optSepia: "Nostaljik Sepya",
+        downloadBtn: "💾 Ortak Çıktıyı İndir",
+        previewTitle: "👀 Canlı Önizleme",
+        camModalTitle: "📸 Canlı Kamera",
+        camSnapBtn: "Kayıt / Çek 📸",
+        camCancelBtn: "İptal",
+        magicWandMsg: "🪄 <b>SİHİRLİ DEĞNEK:</b> Şablondaki boşluklardan birine tıklayın!",
+        slotsFoundMsg: "✨ Adet Pencere Bulundu!",
+        turnComplete: "🎉 Şerit Tamamlandı! Aşağıdan İndirebilirsiniz.",
+        turnHostWait: "☝️ Lütfen yukarıdan bir çerçeve seçin.",
+        turnGuestWait: "⏳ Oda sahibinin çerçeve seçmesi bekleniyor...",
+        turnMine: "👉 Sıra Sende! Fotoğraf Ekle",
+        turnTheirs: "⏳ Sıra arkadaşında, fotoğraf seçmesi bekleniyor...",
+        connConnecting: "Bağlanıyor...",
+        validCodeAlert: "Geçerli bir oda kodu girin!",
+        camErrorAlert: "Kamera erişimi sağlanamadı!"
+    },
+    en: {
+        mainTitle: "Our Memory Booth 📸",
+        mainSubtitle: "Connect to the same room, take turns adding photos, and fill the strip together!",
+        sec0Title: "🌐 0. Online Booth Connection",
+        hostBtn: "🏠 Create Room",
+        joinBtn: "🤝 Join Room",
+        roomCodeLabel: "Room Code:",
+        hostWaitDesc: "Send this code to your friend and wait for them to join...",
+        joinCodeLabel: "Enter Room Code from Friend:",
+        connectBtn: "Connect",
+        connectedMsg: "🟢 Connected to the Booth Together!",
+        waitingMsg: "⏳ Waiting...",
+        sec1Title: "🖼️ 1. Select Frame",
+        tplPink: "Pink Strip",
+        tplFilm: "Film Strip",
+        tplCustom: "Custom PNG",
+        uploadLabel: "Select your downloaded design:",
+        multiStripLabel: "✂️ Multiple templates detected! Choose one:",
+        slotsFoundText: "Transparent Photo Slots Automatically Found!",
+        sec2Title: "📷 2. Add Next Pose",
+        photoChoiceLabel: "Choose method:",
+        camBtn: "📸 Take with Camera",
+        galleryBtn: "📁 Choose Gallery",
+        sec3Title: "🎨 3. Filter & Text",
+        optOriginal: "Original Color",
+        optBw: "Black & White",
+        optSepia: "Vintage Sepia",
+        downloadBtn: "💾 Download Shared Strip",
+        previewTitle: "👀 Live Preview",
+        camModalTitle: "📸 Live Camera",
+        camSnapBtn: "Capture 📸",
+        camCancelBtn: "Cancel",
+        magicWandMsg: "🪄 <b>MAGIC WAND:</b> Click on one of the empty photo spaces!",
+        slotsFoundMsg: "✨ Slots Found!",
+        turnComplete: "🎉 Strip Completed! You can download it below.",
+        turnHostWait: "☝️ Please select a frame from above.",
+        turnGuestWait: "⏳ Waiting for the room owner to select a frame...",
+        turnMine: "👉 Your Turn! Add a Photo",
+        turnTheirs: "⏳ Partner's turn, waiting for photo...",
+        connConnecting: "Connecting...",
+        validCodeAlert: "Please enter a valid room code!",
+        camErrorAlert: "Camera access could not be granted!"
+    }
+};
+
+function updateTexts() {
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[currentLang][key]) {
+            el.innerHTML = dict[currentLang][key];
+        }
+    });
+    const langBtn = document.getElementById('langToggleBtn');
+    if (langBtn) {
+        langBtn.innerText = currentLang === 'tr' ? '🇬🇧 English' : '🇹🇷 Türkçe';
+    }
+}
+
+document.getElementById('langToggleBtn').addEventListener('click', () => {
+    currentLang = currentLang === 'tr' ? 'en' : 'tr';
+    updateTexts();
+});
+
+
+// ==========================================
+// 2. ARAYÜZ ELEMENTLERİ VE DURUM (STATE)
 // ==========================================
 const frameUpload = document.getElementById('frameUpload');
 const photoUpload = document.getElementById('photoUpload');
@@ -15,7 +128,6 @@ const templateBtns = document.querySelectorAll('.template-btn');
 const stripSelectorBox = document.getElementById('stripSelectorBox');
 const stripThumbnails = document.getElementById('stripThumbnails');
 
-// Bağlantı Arayüzü Elementleri
 const hostBtn = document.getElementById('hostBtn');
 const joinBtn = document.getElementById('joinBtn');
 const hostPanel = document.getElementById('hostPanel');
@@ -28,16 +140,12 @@ const turnIndicator = document.getElementById('turnIndicator');
 const frameSection = document.getElementById('frameSection');
 const connButtons = document.getElementById('connButtons');
 
-// Kamera Elementleri
 const openCameraBtn = document.getElementById('openCameraBtn');
 const cameraModal = document.getElementById('cameraModal');
 const cameraPreview = document.getElementById('cameraPreview');
 const takeSnapBtn = document.getElementById('takeSnapBtn');
 const closeCameraBtn = document.getElementById('closeCameraBtn');
 
-// ==========================================
-// 2. UYGULAMA VE AĞ DURUMU (STATE)
-// ==========================================
 let frameImg = null;
 let processedFrameCanvas = null; 
 let photos = [];
@@ -46,10 +154,10 @@ let isMagicWandMode = false;
 let magicFrameImg = null;
 let mediaStream = null;
 
-// Online (WebRTC) Değişkenleri
 let peer = null;
 let conn = null;
 let isHost = false;
+
 
 // ==========================================
 // 3. MULTIPLAYER (PEERJS) BAĞLANTI SİSTEMİ
@@ -79,9 +187,9 @@ joinBtn.addEventListener('click', () => {
 
 connectBtn.addEventListener('click', () => {
     const code = joinCodeInput.value.trim().toUpperCase();
-    if (code.length < 5) return alert("Geçerli bir oda kodu girin!");
+    if (code.length < 5) return alert(dict[currentLang].validCodeAlert);
     
-    connectBtn.innerText = "Bağlanıyor...";
+    connectBtn.innerText = dict[currentLang].connConnecting;
     peer = new Peer();
     
     peer.on('open', () => {
@@ -114,7 +222,7 @@ function setupConnection() {
             slots = data.slots;
             photos = []; 
             
-            statusMsg.innerHTML = `✨ <b>${slots.length}</b> Adet Poz Penceresi Geldi!`;
+            statusMsg.innerHTML = `✨ <b>${slots.length}</b> ${dict[currentLang].slotsFoundText}`;
             statusMsg.style.display = 'block';
             
             renderCanvas();
@@ -140,7 +248,7 @@ function updateTurnUI() {
     if (!conn || !conn.open) return;
     
     if (slots.length > 0 && photos.length >= slots.length) {
-        turnIndicator.innerHTML = "🎉 Şerit Tamamlandı! Aşağıdan İndirebilirsiniz.";
+        turnIndicator.innerHTML = dict[currentLang].turnComplete;
         turnIndicator.className = "turn-indicator turn-mine";
         photoUpload.disabled = true;
         openCameraBtn.disabled = true;
@@ -149,7 +257,7 @@ function updateTurnUI() {
     }
 
     if (slots.length === 0) {
-        turnIndicator.innerHTML = isHost ? "☝️ Lütfen yukarıdan bir çerçeve seçin." : "⏳ Oda sahibinin çerçeve seçmesi bekleniyor...";
+        turnIndicator.innerHTML = isHost ? dict[currentLang].turnHostWait : dict[currentLang].turnGuestWait;
         turnIndicator.className = "turn-indicator turn-theirs";
         photoUpload.disabled = true;
         openCameraBtn.disabled = true;
@@ -160,13 +268,13 @@ function updateTurnUI() {
     const isMyTurn = isHost ? (photos.length % 2 === 0) : (photos.length % 2 !== 0);
 
     if (isMyTurn) {
-        turnIndicator.innerHTML = "👉 Sıra Sende! Fotoğraf Ekle";
+        turnIndicator.innerHTML = dict[currentLang].turnMine;
         turnIndicator.className = "turn-indicator turn-mine";
         photoUpload.disabled = false;
         openCameraBtn.disabled = false;
         photoUpload.parentElement.classList.remove('locked-input');
     } else {
-        turnIndicator.innerHTML = "⏳ Sıra arkadaşında, fotoğraf seçmesi bekleniyor...";
+        turnIndicator.innerHTML = dict[currentLang].turnTheirs;
         turnIndicator.className = "turn-indicator turn-theirs";
         photoUpload.disabled = true;
         openCameraBtn.disabled = true;
@@ -186,6 +294,7 @@ function syncFrameWithGuest() {
         updateTurnUI();
     }
 }
+
 
 // ==========================================
 // 4. ŞABLON VE SİHİRLİ DEĞNEK İŞLEMLERİ (HOST)
@@ -229,8 +338,8 @@ templateBtns.forEach(btn => {
         
         templateBtns.forEach(b => b.classList.remove('active'));
         e.currentTarget.classList.add('active');
-        const templateType = e.currentTarget.innerText.includes('Özel') ? 'custom' : 
-                             e.currentTarget.innerText.includes('Pembe') ? 'pink' : 'film';
+        const templateType = e.currentTarget.querySelector('span:nth-child(2)')?.innerText.includes('Özel') || e.currentTarget.querySelector('span:nth-child(2)')?.innerText.includes('Custom') ? 'custom' : 
+                             e.currentTarget.querySelector('span:nth-child(2)')?.innerText.includes('Pembe') || e.currentTarget.querySelector('span:nth-child(2)')?.innerText.includes('Pink') ? 'pink' : 'film';
 
         stripSelectorBox.style.display = 'none'; 
         isMagicWandMode = false;
@@ -258,7 +367,7 @@ frameUpload.addEventListener('change', async (e) => {
     canvas.height = magicFrameImg.height;
     ctx.drawImage(magicFrameImg, 0, 0);
     
-    statusMsg.innerHTML = "🪄 <b>SİHİRLİ DEĞNEK:</b> Şablondaki boşluklardan birine tıklayın!";
+    statusMsg.innerHTML = dict[currentLang].magicWandMsg;
     statusMsg.style.display = 'block';
     statusMsg.style.backgroundColor = '#fef08a';
     statusMsg.style.color = '#854d0e';
@@ -365,11 +474,12 @@ function processAndPunchHoles(image, targetColor) {
 
     statusMsg.style.backgroundColor = '#dcfce7'; 
     statusMsg.style.color = '#166534';
-    statusMsg.innerHTML = `✨ <b>${slots.length}</b> Adet Pencere Bulundu!`;
+    statusMsg.innerHTML = `✨ <b>${slots.length}</b> ${dict[currentLang].slotsFoundMsg}`;
     
     renderCanvas();
     syncFrameWithGuest();
 }
+
 
 // ==========================================
 // 5. FOTOĞRAF YÜKLEME VE KAMERA İŞLEMLERİ
@@ -390,7 +500,6 @@ photoUpload.addEventListener('change', async (e) => {
     }
 });
 
-// Kamera Arayüzü Olayları
 openCameraBtn.addEventListener('click', async () => {
     cameraModal.style.display = 'flex';
     try {
@@ -400,7 +509,7 @@ openCameraBtn.addEventListener('click', async () => {
         });
         cameraPreview.srcObject = mediaStream;
     } catch (err) {
-        alert("Kamera erişimi sağlanamadı!");
+        alert(dict[currentLang].camErrorAlert);
         cameraModal.style.display = 'none';
     }
 });
@@ -452,6 +561,7 @@ filterSelect.addEventListener('change', (e) => {
     renderCanvas();
     if (conn && conn.open) conn.send({ type: 'filter_sync', filter: e.target.value });
 });
+
 
 // ==========================================
 // 6. ÇİZİM (RENDER) VE YARDIMCILAR
@@ -509,7 +619,7 @@ function renderCanvas() {
 downloadBtn.addEventListener('click', () => {
     const finalImageData = canvas.toDataURL('image/png', 1.0);
     const link = document.createElement('a');
-    link.download = `bizim-kabinden-${new Date().getTime()}.png`;
+    link.download = `our-memory-booth-${new Date().getTime()}.png`;
     link.href = finalImageData; link.click();
 });
 
