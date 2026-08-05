@@ -2,8 +2,15 @@
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Anı Köşemiz 📸 (Online)</title>
+    
+    <link rel="manifest" href="manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Anı Köşemiz">
+    <link rel="apple-touch-icon" href="icon.png">
+
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -18,7 +25,6 @@
         <!-- SOL PANEL -->
         <div class="panel left-panel">
             
-            <!-- YENİ: Adım 0 - Bağlantı Paneli -->
             <div class="section connection-panel">
                 <h2>🌐 0. Online Kabin Bağlantısı</h2>
                 
@@ -27,20 +33,17 @@
                     <button id="joinBtn" class="peer-btn">🤝 Odaya Katıl</button>
                 </div>
                 
-                <!-- Oda Kuran İçin Bekleme Ekranı -->
                 <div id="hostPanel" class="peer-box" style="display:none;">
                     <p>Oda Kodun: <br><strong id="roomCodeDisplay" style="font-size: 28px; color: #f43f5e; letter-spacing: 2px;">...</strong></p>
                     <p style="font-size: 12px; color: #71717a;">Arkadaşına bu kodu gönder ve bağlanmasını bekle...</p>
                 </div>
 
-                <!-- Odaya Katılan İçin Giriş Ekranı -->
                 <div id="joinPanel" class="peer-box" style="display:none;">
                     <label>Arkadaşının Gönderdiği Kodu Gir:</label>
                     <input type="text" id="joinCodeInput" placeholder="Örn: 1a2b3c" style="width: 100%; padding: 10px; margin-bottom: 10px; box-sizing: border-box; text-align: center; font-weight: bold; font-size: 16px;">
                     <button id="connectBtn" class="peer-btn small-btn" style="width: 100%;">Bağlan</button>
                 </div>
 
-                <!-- Başarılı Bağlantı ve Sıra Göstergesi -->
                 <div id="connectionStatus" class="status-success" style="display:none;">
                     🟢 Kabine Birlikte Girdiniz!
                 </div>
@@ -80,13 +83,19 @@
                 </div>
             </div>
 
-            <!-- YENİ: Çoklu yükleme iptal edildi, sıra tabanlı için tekli yükleme yapıldı -->
+            <!-- FOTOĞRAF YÜKLEME VE KAMERA SEÇENEĞİ -->
             <div class="section" id="photoSection">
-                <h2>📷 2. Sıradaki Pozu Yükle</h2>
+                <h2>📷 2. Sıradaki Pozu Ekle</h2>
                 <div class="upload-box border-dashed-red">
-                    <label>Sıra sendeyse fotoğrafını seç:</label>
-                    <!-- "multiple" özelliği kaldırıldı -->
-                    <input type="file" id="photoUpload" accept="image/jpeg, image/png">
+                    <label>Seçimini Yap:</label>
+                    
+                    <!-- İki seçenekli buton grubu -->
+                    <div class="photo-input-options" style="display: flex; gap: 10px; margin-bottom: 10px;">
+                        <button id="openCameraBtn" class="peer-btn" style="background-color: #ec4899; font-size: 13px; padding: 10px;">📸 Kamera ile Çek</button>
+                        <label for="photoUpload" class="peer-btn" style="background-color: #64748b; text-align: center; margin: 0; font-size: 13px; padding: 10px; line-height: normal; display: flex; align-items: center; justify-content: center; cursor: pointer;">📁 Galeriden Seç</label>
+                    </div>
+                    
+                    <input type="file" id="photoUpload" accept="image/jpeg, image/png" style="display: none;">
                 </div>
             </div>
 
@@ -115,7 +124,20 @@
 
     </div>
 
-    <!-- PeerJS WebRTC Kütüphanesi -->
+    <!-- KAMERA MODAL PENCERESİ -->
+    <div id="cameraModal" class="camera-modal" style="display: none;">
+        <div class="camera-modal-content">
+            <h3>📸 Canlı Kamera</h3>
+            <div class="video-container">
+                <video id="cameraPreview" autoplay playsinline></video>
+            </div>
+            <div class="camera-buttons">
+                <button id="takeSnapBtn" class="peer-btn" style="background-color: #10b981;">Kayıt / Çek 📸</button>
+                <button id="closeCameraBtn" class="peer-btn" style="background-color: #ef4444;">İptal</button>
+            </div>
+        </div>
+    </div>
+
     <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
     <script src="app.js"></script>
 </body>

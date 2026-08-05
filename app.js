@@ -28,6 +28,13 @@ const turnIndicator = document.getElementById('turnIndicator');
 const frameSection = document.getElementById('frameSection');
 const connButtons = document.getElementById('connButtons');
 
+// Kamera Elementleri
+const openCameraBtn = document.getElementById('openCameraBtn');
+const cameraModal = document.getElementById('cameraModal');
+const cameraPreview = document.getElementById('cameraPreview');
+const takeSnapBtn = document.getElementById('takeSnapBtn');
+const closeCameraBtn = document.getElementById('closeCameraBtn');
+
 // ==========================================
 // 2. UYGULAMA VE AĞ DURUMU (STATE)
 // ==========================================
@@ -37,7 +44,7 @@ let photos = [];
 let slots = [];
 let isMagicWandMode = false;
 let magicFrameImg = null;
-let isJpgMode = false;
+let mediaStream = null;
 
 // Online (WebRTC) Değişkenleri
 let peer = null;
@@ -47,23 +54,15 @@ let isHost = false;
 // ==========================================
 // 3. MULTIPLAYER (PEERJS) BAĞLANTI SİSTEMİ
 // ==========================================
-
-// ODA KURAN KİŞİ (HOST)
 hostBtn.addEventListener('click', () => {
     isHost = true;
     connButtons.style.display = 'none';
     hostPanel.style.display = 'block';
     
-    // Rastgele 5 haneli kısa bir oda kodu üret
     const roomCode = Math.random().toString(36).substring(2, 7).toUpperCase();
     roomCodeDisplay.innerText = roomCode;
 
-    // Kodu kendi önekiyle PeerJS'e kaydet (Çakışmayı önlemek için)
     peer = new Peer('ani-kosemiz-' + roomCode);
-
-    peer.on('open', (id) => {
-        console.log('Oda kuruldu! Bekleniyor... ID: ' + id);
-    });
 
     peer.on('connection', (connection) => {
         conn = connection;
@@ -71,12 +70,10 @@ hostBtn.addEventListener('click', () => {
     });
 });
 
-// ODAYA KATILAN KİŞİ (GUEST)
 joinBtn.addEventListener('click', () => {
     isHost = false;
     connButtons.style.display = 'none';
     joinPanel.style.display = 'block';
-    // Misafir çerçefve seçemez, host'un seçtiğini bekler
     frameSection.style.display = 'none'; 
 });
 
@@ -85,7 +82,7 @@ connectBtn.addEventListener('click', () => {
     if (code.length < 5) return alert("Geçerli bir oda kodu girin!");
     
     connectBtn.innerText = "Bağlanıyor...";
-    peer = new Peer(); // Misafire rastgele ID ver
+    peer = new Peer();
     
     peer.on('open', () => {
         conn = peer.connect('ani-kosemiz-' + code);
@@ -93,27 +90,21 @@ connectBtn.addEventListener('click', () => {
     });
 });
 
-// BAĞLANTI KURULDUĞUNDA YAPILACAKLAR (İki taraf için de geçerli)
 function setupConnection() {
     conn.on('open', () => {
-        // UI Güncellemeleri
         hostPanel.style.display = 'none';
         joinPanel.style.display = 'none';
         connectionStatus.style.display = 'block';
         turnIndicator.style.display = 'block';
         
-        // Eğer Host isem ve halihazırda bir çerçeve seçtiysem, bağlanan misafire hemen gönder
         if (isHost && processedFrameCanvas) {
             syncFrameWithGuest();
         }
-        
         updateTurnUI();
     });
 
-    // KARŞI TARAFTAN VERİ GELDİĞİNDE
     conn.on('data', async (data) => {
         if (data.type === 'frame_sync') {
-            // Misafir, Host'un seçtiği ve deldiği çerçeveyi alır
             processedFrameCanvas = document.createElement('canvas');
             const img = await loadFromURL(data.frameData);
             processedFrameCanvas.width = img.width;
@@ -121,7 +112,7 @@ function setupConnection() {
             processedFrameCanvas.getContext('2d').drawImage(img, 0, 0);
             
             slots = data.slots;
-            photos = []; // Fotoğrafları sıfırla
+            photos = []; 
             
             statusMsg.innerHTML = `✨ <b>${slots.length}</b> Adet Poz Penceresi Geldi!`;
             statusMsg.style.display = 'block';
@@ -130,7 +121,6 @@ function setupConnection() {
             updateTurnUI();
             
         } else if (data.type === 'photo_added') {
-            // Karşı taraf fotoğraf yükledi, tuvale ekle
             const img = await loadFromURL(data.photoData);
             photos.push(img);
             renderCanvas();
@@ -146,15 +136,14 @@ function setupConnection() {
     });
 }
 
-// SIRA (TURN) YÖNETİMİ
 function updateTurnUI() {
     if (!conn || !conn.open) return;
     
-    // Eğer tüm pencereler dolduysa
     if (slots.length > 0 && photos.length >= slots.length) {
         turnIndicator.innerHTML = "🎉 Şerit Tamamlandı! Aşağıdan İndirebilirsiniz.";
         turnIndicator.className = "turn-indicator turn-mine";
         photoUpload.disabled = true;
+        openCameraBtn.disabled = true;
         photoUpload.parentElement.classList.add('locked-input');
         return;
     }
@@ -163,49 +152,45 @@ function updateTurnUI() {
         turnIndicator.innerHTML = isHost ? "☝️ Lütfen yukarıdan bir çerçeve seçin." : "⏳ Oda sahibinin çerçeve seçmesi bekleniyor...";
         turnIndicator.className = "turn-indicator turn-theirs";
         photoUpload.disabled = true;
+        openCameraBtn.disabled = true;
         photoUpload.parentElement.classList.add('locked-input');
         return;
     }
 
-    // Sıra mantığı: 0.foto Host, 1.foto Guest, 2.foto Host... (Çift sayılar Host, Tek sayılar Guest)
     const isMyTurn = isHost ? (photos.length % 2 === 0) : (photos.length % 2 !== 0);
 
     if (isMyTurn) {
-        turnIndicator.innerHTML = "👉 Sıra Sende! Fotoğraf Yükle";
+        turnIndicator.innerHTML = "👉 Sıra Sende! Fotoğraf Ekle";
         turnIndicator.className = "turn-indicator turn-mine";
         photoUpload.disabled = false;
+        openCameraBtn.disabled = false;
         photoUpload.parentElement.classList.remove('locked-input');
     } else {
         turnIndicator.innerHTML = "⏳ Sıra arkadaşında, fotoğraf seçmesi bekleniyor...";
         turnIndicator.className = "turn-indicator turn-theirs";
         photoUpload.disabled = true;
+        openCameraBtn.disabled = true;
         photoUpload.parentElement.classList.add('locked-input');
     }
 }
 
-// HOST ÇERÇEVEYİ DELDİĞİNDE GUEST'E GÖNDERİR
 function syncFrameWithGuest() {
     if (conn && conn.open && isHost && processedFrameCanvas) {
-        // Çerçeveyi veri (base64) olarak gönder
         const frameBase64 = processedFrameCanvas.toDataURL('image/png');
         conn.send({
             type: 'frame_sync',
             frameData: frameBase64,
             slots: slots
         });
-        
-        // Host çerçeve değiştirdiği için fotoğrafları sıfırla
         photos = [];
         updateTurnUI();
     }
 }
 
 // ==========================================
-// 4. ÇERÇEVE VE SİHİRLİ DEĞNEK İŞLEMLERİ (SADECE HOST İÇİN)
+// 4. ŞABLON VE SİHİRLİ DEĞNEK İŞLEMLERİ (HOST)
 // ==========================================
-
-// Hazır Şablon Üreticileri (Değişmedi)
-function createFilmTemplate() { /* ... aynı kodlar ... */ 
+function createFilmTemplate() {
     const tCanvas = document.createElement('canvas');
     tCanvas.width = 800; tCanvas.height = 2400;
     const tCtx = tCanvas.getContext('2d');
@@ -238,10 +223,9 @@ function createPinkTemplate() {
     return tCanvas.toDataURL('image/png');
 }
 
-// Şablon Seçimi
 templateBtns.forEach(btn => {
     btn.addEventListener('click', async (e) => {
-        if (!isHost) return; // Sadece oda sahibi çerçeve değiştirebilir
+        if (!isHost) return;
         
         templateBtns.forEach(b => b.classList.remove('active'));
         e.currentTarget.classList.add('active');
@@ -265,7 +249,6 @@ templateBtns.forEach(btn => {
     });
 });
 
-// Özel Dosya Yükleme (Host)
 frameUpload.addEventListener('change', async (e) => {
     if (!e.target.files[0] || !isHost) return;
     stripSelectorBox.style.display = 'none';
@@ -275,7 +258,7 @@ frameUpload.addEventListener('change', async (e) => {
     canvas.height = magicFrameImg.height;
     ctx.drawImage(magicFrameImg, 0, 0);
     
-    statusMsg.innerHTML = "🪄 <b>SİHİRLİ DEĞNEK:</b> Şablondaki fotoğraf gelecek boşluklardan birinin (Siyah, Gri vb.) üzerine tıklayın!";
+    statusMsg.innerHTML = "🪄 <b>SİHİRLİ DEĞNEK:</b> Şablondaki boşluklardan birine tıklayın!";
     statusMsg.style.display = 'block';
     statusMsg.style.backgroundColor = '#fef08a';
     statusMsg.style.color = '#854d0e';
@@ -284,7 +267,6 @@ frameUpload.addEventListener('change', async (e) => {
     canvas.style.cursor = 'crosshair';
 });
 
-// Sihirli Değnek Tıklaması
 canvas.addEventListener('click', (e) => {
     if (!isMagicWandMode || !magicFrameImg || !isHost) return;
     
@@ -303,7 +285,6 @@ canvas.addEventListener('click', (e) => {
     processAndPunchHoles(magicFrameImg, targetColor);
 });
 
-// Delme İşlemi (Aynı Kaldı, Sadece sonuna sync eklendi)
 function processAndPunchHoles(image, targetColor) {
     const w = image.width; const h = image.height;
     const procCanvas = document.createElement('canvas');
@@ -387,39 +368,81 @@ function processAndPunchHoles(image, targetColor) {
     statusMsg.innerHTML = `✨ <b>${slots.length}</b> Adet Pencere Bulundu!`;
     
     renderCanvas();
-    syncFrameWithGuest(); // YENİ: Başarıyla deldikten sonra karşıya gönder!
+    syncFrameWithGuest();
 }
 
 // ==========================================
-// 5. FOTOĞRAF YÜKLEME VE AĞ ÜZERİNDEN GÖNDERME
+// 5. FOTOĞRAF YÜKLEME VE KAMERA İŞLEMLERİ
 // ==========================================
-
 photoUpload.addEventListener('change', async (e) => {
     if (!e.target.files[0]) return;
-    
-    // Fotoğrafı hızlı ve kotayı doldurmadan göndermek için hafifçe sıkıştır
     const base64Photo = await compressImageForWebRTC(e.target.files[0]);
     
-    // Fotoğrafı Kendi Cihazımıza Ekle
     const img = await loadFromURL(base64Photo);
     photos.push(img);
-    
-    // Yükleme inputunu temizle ki aynı dosyayı bir daha seçebilsin
     e.target.value = '';
 
     renderCanvas();
     updateTurnUI();
 
-    // Ağ üzerinden karşı tarafa gönder
     if (conn && conn.open) {
-        conn.send({
-            type: 'photo_added',
-            photoData: base64Photo
-        });
+        conn.send({ type: 'photo_added', photoData: base64Photo });
     }
 });
 
-// Metin & Filtre Senkronizasyonu
+// Kamera Arayüzü Olayları
+openCameraBtn.addEventListener('click', async () => {
+    cameraModal.style.display = 'flex';
+    try {
+        mediaStream = await navigator.mediaDevices.getUserMedia({ 
+            video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } }, 
+            audio: false 
+        });
+        cameraPreview.srcObject = mediaStream;
+    } catch (err) {
+        alert("Kamera erişimi sağlanamadı!");
+        cameraModal.style.display = 'none';
+    }
+});
+
+closeCameraBtn.addEventListener('click', () => {
+    stopCameraStream();
+});
+
+function stopCameraStream() {
+    if (mediaStream) {
+        mediaStream.getTracks().forEach(track => track.stop());
+        mediaStream = null;
+    }
+    cameraModal.style.display = 'none';
+}
+
+takeSnapBtn.addEventListener('click', async () => {
+    if (!mediaStream) return;
+
+    const snapCanvas = document.createElement('canvas');
+    snapCanvas.width = cameraPreview.videoWidth || 640;
+    snapCanvas.height = cameraPreview.videoHeight || 480;
+    const snapCtx = snapCanvas.getContext('2d');
+    
+    snapCtx.translate(snapCanvas.width, 0);
+    snapCtx.scale(-1, 1);
+    snapCtx.drawImage(cameraPreview, 0, 0, snapCanvas.width, snapCanvas.height);
+
+    const base64Photo = snapCanvas.toDataURL('image/jpeg', 0.85);
+    stopCameraStream();
+
+    const img = await loadFromURL(base64Photo);
+    photos.push(img);
+
+    renderCanvas();
+    updateTurnUI();
+
+    if (conn && conn.open) {
+        conn.send({ type: 'photo_added', photoData: base64Photo });
+    }
+});
+
 bottomText.addEventListener('input', (e) => {
     renderCanvas();
     if (conn && conn.open) conn.send({ type: 'text_sync', text: e.target.value });
@@ -476,7 +499,6 @@ function renderCanvas() {
         ctx.setLineDash([]); 
     }
     
-    // Eğer tüm pencereler dolduysa indir butonunu göster
     if (slots.length > 0 && photos.length >= slots.length) {
         downloadBtn.style.display = 'block';
     } else {
@@ -491,7 +513,6 @@ downloadBtn.addEventListener('click', () => {
     link.href = finalImageData; link.click();
 });
 
-// AĞ (WEBRTC) İÇİN GÖRSEL SIKIŞTIRMA (Gönderimi Hızlandırır)
 async function compressImageForWebRTC(file, maxWidth = 1000) {
     const img = await loadImage(file);
     let w = img.width, h = img.height;
@@ -502,7 +523,6 @@ async function compressImageForWebRTC(file, maxWidth = 1000) {
     const tempCanvas = document.createElement('canvas');
     tempCanvas.width = w; tempCanvas.height = h;
     tempCanvas.getContext('2d').drawImage(img, 0, 0, w, h);
-    // İnternet üzerinden göndermek için JPEG formatında %80 kaliteyle sıkıştır
     return tempCanvas.toDataURL('image/jpeg', 0.8);
 }
 

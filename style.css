@@ -3,7 +3,7 @@
 ========================================= */
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background-color: #fff0f5; /* Çok açık, tatlı bir pembe */
+    background-color: #fff0f5;
     color: #4a4a4a;
     margin: 0;
     padding: 20px;
@@ -13,7 +13,6 @@ body {
     min-height: 100vh;
 }
 
-/* Üst Başlık */
 .header {
     text-align: center;
     margin-bottom: 20px;
@@ -42,14 +41,12 @@ body {
     align-items: flex-start;
 }
 
-/* Mobilde alt alta geçmesi için */
 @media (max-width: 768px) {
     .app-container {
         flex-direction: column; 
     }
 }
 
-/* Beyaz Kutular (Paneller) */
 .panel {
     background-color: #ffffff;
     border-radius: 12px;
@@ -67,7 +64,6 @@ body {
     flex: 1.5;
 }
 
-/* Panel İç Başlıkları */
 .panel h2 {
     color: #f43f5e;
     font-size: 16px;
@@ -123,7 +119,6 @@ body {
     text-align: center;
 }
 
-/* Sıra Göstergesi Animasyonları */
 .turn-indicator {
     margin-top: 15px;
     padding: 12px;
@@ -134,14 +129,14 @@ body {
 }
 
 .turn-mine {
-    background-color: #fef08a; /* Sıra Sendeyse Sarı Yanıp Söner */
+    background-color: #fef08a;
     color: #854d0e;
     border: 2px solid #facc15;
     animation: pulse 2s infinite;
 }
 
 .turn-theirs {
-    background-color: #f4f4f5; /* Sıra Ondaysa Gri ve Pasif Bekler */
+    background-color: #f4f4f5;
     color: #a1a1aa;
     border: 2px solid #e4e4e7;
 }
@@ -152,10 +147,9 @@ body {
     100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0); }
 }
 
-/* Kilitli Kutu Efekti (Sıra karşı taraftayken tıklanmayı engeller) */
 .locked-input {
     opacity: 0.4;
-    pointer-events: none; /* Tıklamayı tamamen kapatır */
+    pointer-events: none;
     filter: grayscale(100%);
     cursor: not-allowed;
 }
@@ -186,11 +180,9 @@ body {
 .template-btn:hover { border-color: #f43f5e; background-color: #fff1f2; }
 .template-btn.active { border-color: #f43f5e; background-color: #fff1f2; box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.2); }
 
-/* Film Şeridi İçin Siyah Buton */
 .template-btn[data-template="template-film.png"] { background-color: #27272a; color: white; border-color: #27272a; }
 .template-btn[data-template="template-film.png"].active { background-color: #18181b; }
 
-/* Yükleme Kutuları */
 .upload-box {
     background-color: #f8fafc;
     border: 2px dashed #cbd5e1;
@@ -212,13 +204,6 @@ body {
     color: #52525b;
 }
 
-.upload-box input[type="file"] {
-    width: 100%;
-    font-size: 13px;
-    cursor: pointer;
-}
-
-/* Sistem Mesajları (Örn: X Adet Pencere Bulundu) */
 .status-success {
     background-color: #dcfce7;
     color: #166534;
@@ -231,7 +216,62 @@ body {
 }
 
 /* =========================================
-   5. FİLTRE, METİN VE İNDİRME BUTONU
+   5. KAMERA MODAL STİLLERİ
+========================================= */
+.camera-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.8);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+}
+
+.camera-modal-content {
+    background-color: white;
+    padding: 20px;
+    border-radius: 12px;
+    width: 90%;
+    max-width: 450px;
+    text-align: center;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+}
+
+.camera-modal-content h3 {
+    margin-top: 0;
+    color: #f43f5e;
+}
+
+.video-container {
+    width: 100%;
+    background-color: #000;
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 15px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#cameraPreview {
+    width: 100%;
+    height: auto;
+    max-height: 400px;
+    object-fit: cover;
+    transform: scaleX(-1);
+}
+
+.camera-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+/* =========================================
+   6. FİLTRE, METİN VE İNDİRME BUTONU
 ========================================= */
 .filter-text-row {
     display: flex;
@@ -265,30 +305,6 @@ body {
 #downloadBtn:hover { background-color: #e11d48; }
 
 /* =========================================
-   6. AKILLI DİLİMLEYİCİ (SLICER THUMBNAILS)
-========================================= */
-.strip-thumbnails-container {
-    display: flex;
-    gap: 12px;
-    overflow-x: auto;
-    padding-bottom: 10px;
-    margin-top: 5px;
-}
-
-.strip-thumb {
-    height: 140px;
-    cursor: pointer;
-    border: 3px solid #e4e4e7;
-    border-radius: 8px;
-    box-shadow: 0 4px 6px rgba(0,0,0,0.05);
-    transition: transform 0.2s ease, border-color 0.2s ease;
-    background-color: #fff;
-}
-
-.strip-thumb:hover { transform: scale(1.05); border-color: #fbcfe8; }
-.strip-thumb.selected { border-color: #f43f5e; transform: scale(1.05); box-shadow: 0 6px 12px rgba(244, 63, 94, 0.2); }
-
-/* =========================================
    7. SAĞ PANEL - CANLI ÖNİZLEME (CANVAS)
 ========================================= */
 .canvas-container {
@@ -304,9 +320,9 @@ body {
 
 #photoCanvas {
     max-width: 100%;
-    max-height: 700px; /* Görselin ekrandan taşmasını engeller */
+    max-height: 700px;
     height: auto;
     box-shadow: 0 10px 25px rgba(0,0,0,0.15);
     border-radius: 4px;
-    object-fit: contain; /* Çözünürlük bozulmadan sığdırır */
+    object-fit: contain;
 }
